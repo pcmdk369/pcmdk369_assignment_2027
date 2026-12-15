@@ -1,0 +1,59 @@
+name: Build downloadable document formats
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "downloads/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export-documents:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install document converters
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc texlive-xetex texlive-fonts-recommended texlive-plain-generic
+
+      - name: Generate Markdown, HTML, PDF and Word exports
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p downloads
+          while IFS= read -r -d '' src; do
+            rel="${src#./}"
+            stem="${rel%.*}"
+            out="downloads/$stem"
+            mkdir -p "$(dirname "$out")"
+
+            case "$src" in
+              *.md)
+                cp "$src" "$out.md"
+                pandoc "$src" --standalone --metadata title="$(basename "$stem")" -o "$out.html"
+                ;;
+              *.html)
+                cp "$src" "$out.html"
+                pandoc "$src" -f html -t gfm -o "$out.md"
+                ;;
+            esac
+
+            pandoc "$src" --standalone --metadata title="$(basename "$stem")" --toc -o "$out.docx"
+            pandoc "$src" --standalone --metadata title="$(basename "$stem")" --toc --pdf-engine=xelatex -o "$out.pdf"
+          done < <(find . -type f \( -path './ecosystems/*' -o -path './assignments/*' -o -path './README.md' -o -path './ASSIGNMENT_TEMPLATE.md' \) \( -name '*.html' -o -name '*.md' \) -not -path './downloads/*' -print0)
+
+      - name: Publish generated exports to the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads
+          if ! git diff --cached --quiet; then
+            git commit -m "Build downloadable Markdown, HTML, PDF and DOCX exports"
+            git push
+          fi
