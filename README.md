@@ -43,6 +43,10 @@ Central repository for the five strategic ecosystem academic workflows and assig
 6. Record limitations, corrections, failed attempts and unresolved questions.
 7. Do not mark work verified without an authorized reviewer/sign-off.
 
+## Assignment records
+
+The initial January 2027 assignment register contains one foundation assignment for each ecosystem: [Open January register](assignments/2027-01/README.md). Individual assignment files are stored under `assignments/2027-01/`. All begin as **Not Started**; actual completion, CTR and verification must be entered from real work and review.
+
 ## First-month starting point
 
 January is Month 01 in each ecosystem. Begin with the January objective and its listed execution workflow in the relevant HTML document. Create one assignment record per approved assignment; do not assume an assignment is complete merely because it has been created.
