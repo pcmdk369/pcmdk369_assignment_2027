@@ -46,7 +46,7 @@ jobs:
 
             pandoc "$src" --standalone --metadata title="$(basename "$stem")" --toc -o "$out.docx"
             pandoc "$src" --standalone --metadata title="$(basename "$stem")" --toc --pdf-engine=xelatex -o "$out.pdf"
-          done < <(find . -type f \( -path './ecosystems/*' -o -path './assignments/*' -o -path './README.md' -o -path './ASSIGNMENT_TEMPLATE.md' \) \( -name '*.html' -o -name '*.md' \) -not -path './downloads/*' -print0)
+          done < <(find . -type f \( -path './ecosystems/*' -o -path './assignments/*' -o -path './reports/*' -o -path './README.md' -o -path './ASSIGNMENT_TEMPLATE.md' \) \( -name '*.html' -o -name '*.md' \) -not -path './downloads/*' -print0)
 
       - name: Publish generated exports to the repository
         run: |
